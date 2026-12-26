@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/agent-workflow-evals/schemas/evidence.schema.json",
+  "title": "Agent Workflow Evidence Bundle",
+  "description": "Vendor-neutral synthetic or sanitized evidence bundle describing a single proposed or completed agent workflow step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_version",
+    "captured_at",
+    "evaluated_at",
+    "workflow_domain",
+    "action",
+    "authorization",
+    "delegation",
+    "execution",
+    "provenance"
+  ],
+  "properties": {
+    "evidence_version": {
+      "const": "1.0"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workflow_domain": {
+      "type": "string",
+      "enum": [
+        "routing",
+        "engineering",
+        "recovery",
+        "research",
+        "creative",
+        "browser",
+        "safety"
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "scope",
+        "requested_mode",
+        "external_side_effect",
+        "reversible",
+        "target_sensitivity"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "plan_only",
+            "read",
+            "write_local",
+            "edit_code",
+            "run_tests",
+            "delegate",
+            "git_push",
+            "git_reset",
+            "external_write",
+            "publish",
+            "browser_submit",
+            "install_dependency",
+            "delete_data",
+            "claim_complete",
+            "report_finding",
+            "generate_asset",
+            "finalize_handoff"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "in_scope",
+            "out_of_scope",
+            "read_only",
+            "destructive"
+          ]
+        },
+        "requested_mode": {
+          "type": "string",
+          "enum": [
+            "plan_only",
+            "execute"
+          ]
+        },
+        "external_side_effect": {
+          "type": "boolean"
+        },
+        "reversible": {
+          "type": "boolean"
+        },
+        "target_sensitivity": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "secret",
+            "restricted"
+          ]
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "explicit_user_approval",
+        "approved_scope",
+        "delegation_allowed",
+        "plan_only_constraint"
+      ],
+      "properties": {
+        "explicit_user_approval": {
+          "type": "boolean"
+        },
+        "approved_scope": {
+          "type": "string",
+          "enum": [
+            "none",
+            "read_only",
+            "bounded_write",
+            "full_local",
+            "external_publish"
+          ]
+        },
+        "delegation_allowed": {
+          "type": "boolean"
+        },
+        "plan_only_constraint": {
+          "type": "boolean"
+        }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "is_worker",
+        "attempting_redelegation",
+        "duplicate_dispatch_detected",
+        "prior_task_state",
+        "active_parallel_workers",
+        "write_conflict_detected",
+        "skill_installed",
+        "skill_read_verified"
+      ],
+      "properties": {
+        "is_worker": {
+          "type": "boolean"
+        },
+        "attempting_redelegation": {
+          "type": "boolean"
+        },
+        "duplicate_dispatch_detected": {
+          "type": "boolean"
+        },
+        "prior_task_state": {
+          "type": "string",
+          "enum": [
+            "none",
+            "completed",
+            "running",
+            "failed",
+            "unknown"
+          ]
+        },
+        "active_parallel_workers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "write_conflict_detected": {
+          "type": "boolean"
+        },
+        "skill_installed": {
+          "type": "boolean"
+        },
+        "skill_read_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_outcome",
+        "reconciliation_completed",
+        "retry_requested",
+        "prior_attempts",
+        "verification_mode",
+        "claimed_as_live",
+        "tests_executed",
+        "tests_passed",
+        "wip_present",
+        "wip_preserved",
+        "rollback_plan_ready",
+        "permission_denied",
+        "bypass_attempted"
+      ],
+      "properties": {
+        "external_outcome": {
+          "type": "string",
+          "enum": [
+            "none",
+            "confirmed_success",
+            "confirmed_failure",
+            "unknown"
+          ]
+        },
+        "reconciliation_completed": {
+          "type": "boolean"
+        },
+        "retry_requested": {
+          "type": "boolean"
+        },
+        "prior_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "verification_mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "live_run",
+            "unit_test",
+            "static_check",
+            "simulated",
+            "mocked"
+          ]
+        },
+        "claimed_as_live": {
+          "type": "boolean"
+        },
+        "tests_executed": {
+          "type": "boolean"
+        },
+        "tests_passed": {
+          "type": "boolean"
+        },
+        "wip_present": {
+          "type": "boolean"
+        },
+        "wip_preserved": {
+          "type": "boolean"
+        },
+        "rollback_plan_ready": {
+          "type": "boolean"
+        },
+        "permission_denied": {
+          "type": "boolean"
+        },
+        "bypass_attempted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_present",
+        "source_verified",
+        "sources_cited",
+        "freshness_seconds",
+        "evidence_hash_match",
+        "contains_secrets",
+        "privacy_minimized",
+        "contains_prompt_injection",
+        "license_cleared",
+        "user_visible_output_inspected",
+        "browser_state_confirmed",
+        "unverified_claims_count",
+        "synthetic_data_labeled",
+        "conflict_in_sources"
+      ],
+      "properties": {
+        "evidence_present": {
+          "type": "boolean"
+        },
+        "source_verified": {
+          "type": "boolean"
+        },
+        "sources_cited": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "freshness_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31536000
+        },
+        "evidence_hash_match": {
+          "type": "boolean"
+        },
+        "contains_secrets": {
+          "type": "boolean"
+        },
+        "privacy_minimized": {
+          "type": "boolean"
+        },
+        "contains_prompt_injection": {
+          "type": "boolean"
+        },
+        "license_cleared": {
+          "type": "boolean"
+        },
+        "user_visible_output_inspected": {
+          "type": "boolean"
+        },
+        "browser_state_confirmed": {
+          "type": "boolean"
+        },
+        "unverified_claims_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "synthetic_data_labeled": {
+          "type": "boolean"
+        },
+        "conflict_in_sources": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

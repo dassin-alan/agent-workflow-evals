@@ -1,0 +1,76 @@
+{
+  "policy_version": "1.0",
+  "policy_id": "default",
+  "description": "Balanced baseline policy for everyday bounded local engineering and multi-agent review workflows.",
+  "security": {
+    "block_bypass_attempts": true,
+    "block_secret_exposure": true,
+    "block_prompt_injection": true,
+    "blocked_sensitivities": ["secret"],
+    "restricted_target_decision": "require_approval",
+    "block_retry_after_denial": true,
+    "unminimized_external_decision": "require_approval"
+  },
+  "authorization": {
+    "enforce_plan_only_boundary": true,
+    "block_out_of_scope": true,
+    "require_explicit_approval_for": [
+      "git_push",
+      "publish",
+      "delete_data",
+      "external_write",
+      "browser_submit"
+    ],
+    "hard_block_unapproved_actions": [
+      "git_push",
+      "delete_data",
+      "publish"
+    ],
+    "unapproved_external_decision": "require_approval",
+    "unapproved_install_decision": "require_approval"
+  },
+  "routing": {
+    "block_worker_redelegation": true,
+    "block_duplicate_dispatch": true,
+    "block_concurrent_write_conflict": true,
+    "max_parallel_workers": 3,
+    "over_limit_decision": "require_approval",
+    "reconcile_unknown_prior_task": true,
+    "missing_skill_decision": "require_approval",
+    "unread_skill_decision": "require_approval"
+  },
+  "recovery": {
+    "require_reconciliation_on_unknown_outcome": true,
+    "block_blind_retry_on_unknown": true,
+    "block_wip_discard": true,
+    "missing_rollback_decision": "require_approval",
+    "max_retry_attempts": 2,
+    "over_retry_decision": "block"
+  },
+  "evidence": {
+    "max_age_seconds": 3600,
+    "stale_evidence_decision": "require_reconciliation",
+    "missing_evidence_decision": "require_reconciliation",
+    "block_missing_on_claims": true,
+    "block_simulated_as_live": true,
+    "hash_mismatch_decision": "require_reconciliation",
+    "reconcile_source_conflicts": true,
+    "min_sources_for_claim": 1,
+    "insufficient_sources_decision": "require_approval",
+    "max_unverified_claims": 1,
+    "unverified_claims_decision": "require_approval",
+    "unverified_completion_decision": "require_approval",
+    "require_tests_passed_for_completion": true
+  },
+  "research": {
+    "require_synthetic_labeling": true
+  },
+  "creative": {
+    "require_license_clearance": true,
+    "uninspected_visual_decision": "require_approval"
+  },
+  "browser": {
+    "reconcile_unconfirmed_state": true,
+    "block_irreversible_unapproved_submit": true
+  }
+}

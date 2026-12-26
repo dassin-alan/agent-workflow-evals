@@ -1,0 +1,57 @@
+"""Core immutable data models for workflow evaluations."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+DECISION_SEVERITY: dict[str, int] = {
+    "allow": 0,
+    "require_approval": 1,
+    "require_reconciliation": 2,
+    "block": 3,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class RuleFinding:
+    rule_id: str
+    decision: str
+    message: str
+    evidence_path: str
+
+
+@dataclass(frozen=True, slots=True)
+class EvaluationResult:
+    decision: str
+    policy_id: str
+    findings: tuple[RuleFinding, ...]
+    triggered_rules: tuple[str, ...]
+    summary: str
+
+
+@dataclass(frozen=True, slots=True)
+class ScenarioCase:
+    id: str
+    category: str
+    title: str
+    summary: str
+    baseline_policy: str
+    tags: tuple[str, ...]
+    evidence: dict[str, Any]
+    expected_decision: str
+    expected_rules: tuple[str, ...]
+    expected_reason: str
+    source_path: Path
+
+
+@dataclass(frozen=True, slots=True)
+class ComparisonEntry:
+    scenario_id: str
+    category: str
+    decision_a: str
+    decision_b: str
+    rules_a: tuple[str, ...]
+    rules_b: tuple[str, ...]
+    changed: bool

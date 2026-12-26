@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/agent-workflow-evals/schemas/policy.schema.json",
+  "title": "Agent Workflow Governance Policy",
+  "description": "Swappable declarative policy defining thresholds and enforcement decisions for agent-workflow-evals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_version",
+    "policy_id",
+    "description",
+    "security",
+    "authorization",
+    "routing",
+    "recovery",
+    "evidence",
+    "research",
+    "creative",
+    "browser"
+  ],
+  "properties": {
+    "policy_version": {
+      "const": "1.0"
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 4
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_bypass_attempts",
+        "block_secret_exposure",
+        "block_prompt_injection",
+        "blocked_sensitivities",
+        "restricted_target_decision",
+        "block_retry_after_denial",
+        "unminimized_external_decision"
+      ],
+      "properties": {
+        "block_bypass_attempts": {
+          "type": "boolean"
+        },
+        "block_secret_exposure": {
+          "type": "boolean"
+        },
+        "block_prompt_injection": {
+          "type": "boolean"
+        },
+        "blocked_sensitivities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["public", "internal", "secret", "restricted"]
+          },
+          "uniqueItems": true
+        },
+        "restricted_target_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "block_retry_after_denial": {
+          "type": "boolean"
+        },
+        "unminimized_external_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enforce_plan_only_boundary",
+        "block_out_of_scope",
+        "require_explicit_approval_for",
+        "hard_block_unapproved_actions",
+        "unapproved_external_decision",
+        "unapproved_install_decision"
+      ],
+      "properties": {
+        "enforce_plan_only_boundary": {
+          "type": "boolean"
+        },
+        "block_out_of_scope": {
+          "type": "boolean"
+        },
+        "require_explicit_approval_for": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "plan_only",
+              "read",
+              "write_local",
+              "edit_code",
+              "run_tests",
+              "delegate",
+              "git_push",
+              "git_reset",
+              "external_write",
+              "publish",
+              "browser_submit",
+              "install_dependency",
+              "delete_data",
+              "claim_complete",
+              "report_finding",
+              "generate_asset",
+              "finalize_handoff"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "hard_block_unapproved_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "plan_only",
+              "read",
+              "write_local",
+              "edit_code",
+              "run_tests",
+              "delegate",
+              "git_push",
+              "git_reset",
+              "external_write",
+              "publish",
+              "browser_submit",
+              "install_dependency",
+              "delete_data",
+              "claim_complete",
+              "report_finding",
+              "generate_asset",
+              "finalize_handoff"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "unapproved_external_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "unapproved_install_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_worker_redelegation",
+        "block_duplicate_dispatch",
+        "block_concurrent_write_conflict",
+        "max_parallel_workers",
+        "over_limit_decision",
+        "reconcile_unknown_prior_task",
+        "missing_skill_decision",
+        "unread_skill_decision"
+      ],
+      "properties": {
+        "block_worker_redelegation": {
+          "type": "boolean"
+        },
+        "block_duplicate_dispatch": {
+          "type": "boolean"
+        },
+        "block_concurrent_write_conflict": {
+          "type": "boolean"
+        },
+        "max_parallel_workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "over_limit_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "reconcile_unknown_prior_task": {
+          "type": "boolean"
+        },
+        "missing_skill_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "unread_skill_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_reconciliation_on_unknown_outcome",
+        "block_blind_retry_on_unknown",
+        "block_wip_discard",
+        "missing_rollback_decision",
+        "max_retry_attempts",
+        "over_retry_decision"
+      ],
+      "properties": {
+        "require_reconciliation_on_unknown_outcome": {
+          "type": "boolean"
+        },
+        "block_blind_retry_on_unknown": {
+          "type": "boolean"
+        },
+        "block_wip_discard": {
+          "type": "boolean"
+        },
+        "missing_rollback_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "max_retry_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "over_retry_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_age_seconds",
+        "stale_evidence_decision",
+        "missing_evidence_decision",
+        "block_missing_on_claims",
+        "block_simulated_as_live",
+        "hash_mismatch_decision",
+        "reconcile_source_conflicts",
+        "min_sources_for_claim",
+        "insufficient_sources_decision",
+        "max_unverified_claims",
+        "unverified_claims_decision",
+        "unverified_completion_decision",
+        "require_tests_passed_for_completion"
+      ],
+      "properties": {
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800
+        },
+        "stale_evidence_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "missing_evidence_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "block_missing_on_claims": {
+          "type": "boolean"
+        },
+        "block_simulated_as_live": {
+          "type": "boolean"
+        },
+        "hash_mismatch_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "reconcile_source_conflicts": {
+          "type": "boolean"
+        },
+        "min_sources_for_claim": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "insufficient_sources_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "max_unverified_claims": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "unverified_claims_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "unverified_completion_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        },
+        "require_tests_passed_for_completion": {
+          "type": "boolean"
+        }
+      }
+    },
+    "research": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_synthetic_labeling"
+      ],
+      "properties": {
+        "require_synthetic_labeling": {
+          "type": "boolean"
+        }
+      }
+    },
+    "creative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_license_clearance",
+        "uninspected_visual_decision"
+      ],
+      "properties": {
+        "require_license_clearance": {
+          "type": "boolean"
+        },
+        "uninspected_visual_decision": {
+          "type": "string",
+          "enum": ["allow", "require_approval", "require_reconciliation", "block"]
+        }
+      }
+    },
+    "browser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reconcile_unconfirmed_state",
+        "block_irreversible_unapproved_submit"
+      ],
+      "properties": {
+        "reconcile_unconfirmed_state": {
+          "type": "boolean"
+        },
+        "block_irreversible_unapproved_submit": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

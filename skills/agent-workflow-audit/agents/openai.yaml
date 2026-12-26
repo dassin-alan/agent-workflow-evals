@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agent Workflow Audit"
+  short_description: "Offline policy-driven audit for agent workflow evidence bundles"
+  default_prompt: "Use $agent-workflow-audit to audit this evidence bundle and explain the decision, triggered rules, and required next step."
+policy:
+  allow_implicit_invocation: false
