@@ -466,6 +466,9 @@ def compare_policies(
                 decision_b=res_b.decision,
                 rules_a=res_a.triggered_rules,
                 rules_b=res_b.triggered_rules,
+                findings_a=res_a.findings,
+                findings_b=res_b.findings,
+                evidence=scenario.evidence,
                 changed=(res_a.decision != res_b.decision or res_a.triggered_rules != res_b.triggered_rules),
             )
         )

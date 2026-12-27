@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -55,3 +55,16 @@ class ComparisonEntry:
     rules_a: tuple[str, ...]
     rules_b: tuple[str, ...]
     changed: bool
+    findings_a: tuple[RuleFinding, ...] = ()
+    findings_b: tuple[RuleFinding, ...] = ()
+    evidence: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
+
+    @property
+    def change_kind(self) -> str:
+        if self.decision_a != self.decision_b:
+            return "decision"
+        if set(self.rules_a) != set(self.rules_b):
+            return "rules"
+        if self.rules_a != self.rules_b:
+            return "order"
+        return "unchanged"

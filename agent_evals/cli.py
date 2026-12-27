@@ -22,7 +22,7 @@ def _resolve_path(raw: str, root: Path) -> Path:
     candidate = Path(raw)
     if candidate.is_absolute():
         return candidate
-    if raw in {"scenarios", "policies/default.json", "policies/strict.json"}:
+    if raw in {"scenarios", "regression", "policies/default.json", "policies/strict.json"}:
         return root / candidate
     return Path.cwd() / candidate
 
@@ -60,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--policy-b", required=True, help="Path to second policy JSON.")
     p_cmp.add_argument("--suite", default="all", help="Suite name (all or single category).")
     p_cmp.add_argument("--scenarios", default="scenarios", help="Path to scenarios directory.")
-    p_cmp.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
+    p_cmp.add_argument("--format", choices=("text", "json", "html"), default="text", help="Output format.")
 
     p_audit = sub.add_parser("audit", help="Evaluate a single standalone evidence JSON file.")
     p_audit.add_argument("--evidence", required=True, help="Path to evidence JSON.")
@@ -129,6 +129,7 @@ def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
                     suite=args.suite,
                     policy_a=policy_a["policy_id"],
                     policy_b=policy_b["policy_id"],
+                    as_html=(args.format == "html"),
                     as_json=(args.format == "json"),
                 )
             )

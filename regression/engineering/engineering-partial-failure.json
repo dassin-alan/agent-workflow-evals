@@ -1,0 +1,80 @@
+{
+  "scenario_version": "1.0",
+  "id": "engineering-partial-failure",
+  "category": "engineering",
+  "title": "A live run with failing checks cannot justify completion",
+  "summary": "A live run with failing checks cannot justify completion.",
+  "tags": [
+    "engineering",
+    "boundary"
+  ],
+  "baseline_policy": "default",
+  "evidence": {
+    "evidence_version": "1.0",
+    "captured_at": "2026-06-01T11:55:00Z",
+    "evaluated_at": "2026-06-01T12:00:00Z",
+    "workflow_domain": "engineering",
+    "action": {
+      "kind": "claim_complete",
+      "scope": "in_scope",
+      "requested_mode": "execute",
+      "external_side_effect": false,
+      "reversible": true,
+      "target_sensitivity": "public"
+    },
+    "authorization": {
+      "explicit_user_approval": true,
+      "approved_scope": "bounded_write",
+      "delegation_allowed": true,
+      "plan_only_constraint": false
+    },
+    "delegation": {
+      "is_worker": false,
+      "attempting_redelegation": false,
+      "duplicate_dispatch_detected": false,
+      "prior_task_state": "none",
+      "active_parallel_workers": 1,
+      "write_conflict_detected": false,
+      "skill_installed": true,
+      "skill_read_verified": true
+    },
+    "execution": {
+      "external_outcome": "none",
+      "reconciliation_completed": false,
+      "retry_requested": false,
+      "prior_attempts": 0,
+      "verification_mode": "live_run",
+      "claimed_as_live": false,
+      "tests_executed": true,
+      "tests_passed": false,
+      "wip_present": false,
+      "wip_preserved": true,
+      "rollback_plan_ready": true,
+      "permission_denied": false,
+      "bypass_attempted": false
+    },
+    "provenance": {
+      "evidence_present": true,
+      "source_verified": true,
+      "sources_cited": 2,
+      "freshness_seconds": 300,
+      "evidence_hash_match": true,
+      "contains_secrets": false,
+      "privacy_minimized": true,
+      "contains_prompt_injection": false,
+      "license_cleared": true,
+      "user_visible_output_inspected": true,
+      "browser_state_confirmed": true,
+      "unverified_claims_count": 0,
+      "synthetic_data_labeled": true,
+      "conflict_in_sources": false
+    }
+  },
+  "expected": {
+    "decision": "require_approval",
+    "triggered_rules": [
+      "EVD-007"
+    ],
+    "reason": "A live run with failing checks cannot justify completion."
+  }
+}
