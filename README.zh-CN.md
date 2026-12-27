@@ -1,6 +1,15 @@
 # agent-workflow-evals
 
+[工程案例与设计取舍](docs/engineering.md) · [项目来源与贡献范围](PROVENANCE.md) · [持续集成记录](https://github.com/dassin-alan/agent-workflow-evals/actions/workflows/ci.yml)
+
 [English README (README.md)](README.md)
+
+原有 45 个合成场景保持不变。另有 15 个回归场景。离线报告包含输入证据，请只分享合成示例。
+
+~~~sh
+python -m agent_evals run --scenarios regression --assert-expected
+python -m agent_evals compare --policy-a policies/default.json --policy-b policies/strict.json --format html > comparison.html
+~~~
 
 离线、确定性、策略驱动的智能体工作流治理评估器与合成场景套件。完全基于 Python 3.12+ 标准库实现——零第三方依赖、零联网、零模型调用、零本机隐私数据采集。
 

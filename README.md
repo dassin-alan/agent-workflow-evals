@@ -1,6 +1,15 @@
 # agent-workflow-evals
 
+**A policy decision can be compared even when the same rules fire in a different order.** [Case study and design decisions](docs/engineering.md) · [Project origins](PROVENANCE.md) · [CI runs](https://github.com/dassin-alan/agent-workflow-evals/actions/workflows/ci.yml)
+
 [中文文档 (README.zh-CN.md)](README.zh-CN.md)
+
+Keep the 45-case baseline fixed. Run 15 more regressions separately. HTML includes the input evidence, so share synthetic reports only.
+
+~~~sh
+python -m agent_evals run --scenarios regression --assert-expected
+python -m agent_evals compare --policy-a policies/default.json --policy-b policies/strict.json --format html > comparison.html
+~~~
 
 Offline, deterministic, policy-driven evaluator and synthetic scenario suite for auditing agent workflow governance decisions. Built exclusively with Python 3.12+ standard library modules — zero third-party dependencies, zero network access, zero model calls, and zero host data collection.
 

@@ -135,7 +135,9 @@ def format_compare(
     policy_a: str,
     policy_b: str,
     as_json: bool,
+    as_html: bool = False,
 ) -> str:
+    kinds = Counter(entry.change_kind for entry in entries)
     changed = [entry for entry in entries if entry.changed]
     counts_a = Counter(entry.decision_a for entry in entries)
     counts_b = Counter(entry.decision_b for entry in entries)
@@ -145,6 +147,10 @@ def format_compare(
         "policy_b": policy_b,
         "total": len(entries),
         "changed_count": len(changed),
+        "decision_changed_count": kinds["decision"],
+        "rules_changed_without_decision_count": kinds["rules"],
+        "order_only_count": kinds["order"],
+        "unchanged_count": kinds["unchanged"],
         "counts_a": dict(sorted(counts_a.items())),
         "counts_b": dict(sorted(counts_b.items())),
         "differences": [
@@ -155,15 +161,25 @@ def format_compare(
                 "decision_b": entry.decision_b,
                 "rules_a": list(entry.rules_a),
                 "rules_b": list(entry.rules_b),
+                "change_kind": entry.change_kind,
+                "severity_a": {f.rule_id: f.decision for f in entry.findings_a},
+                "severity_b": {f.rule_id: f.decision for f in entry.findings_b},
+                "paths_a": {f.rule_id: f.evidence_path for f in entry.findings_a},
+                "paths_b": {f.rule_id: f.evidence_path for f in entry.findings_b},
+                **({"evidence": entry.evidence} if as_html else {}),
             }
             for entry in changed
         ],
     }
+    if as_html:
+        from agent_evals.html_report import render_html
+        return render_html(payload)
     if as_json:
         return json.dumps(payload, indent=2, ensure_ascii=False)
 
     lines = [
         f"Compare suite: {suite} | {policy_a} vs {policy_b} | Total: {len(entries)} | Changed: {len(changed)}",
+        f"Decisions: {kinds['decision']} | Rule sets: {kinds['rules']} | Rule order: {kinds['order']} | Unchanged: {kinds['unchanged']}",
         f"  {policy_a}: " + ", ".join(f"{k}={v}" for k, v in sorted(counts_a.items())),
         f"  {policy_b}: " + ", ".join(f"{k}={v}" for k, v in sorted(counts_b.items())),
     ]
@@ -171,6 +187,6 @@ def format_compare(
         ra = ",".join(entry.rules_a) if entry.rules_a else "-"
         rb = ",".join(entry.rules_b) if entry.rules_b else "-"
         lines.append(
-            f"  * {entry.scenario_id} ({entry.category}): {entry.decision_a} [{ra}] -> {entry.decision_b} [{rb}]"
+            f"  * [{entry.change_kind}] {entry.scenario_id} ({entry.category}): {entry.decision_a} [{ra}] -> {entry.decision_b} [{rb}]"
         )
     return "\n".join(lines)
