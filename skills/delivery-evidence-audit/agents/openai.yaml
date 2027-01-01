@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delivery Evidence Audit"
+  short_description: "Check coverage and execution-bound evidence"
+  default_prompt: "Use $delivery-evidence-audit to explain coverage, blockers and weak proof."

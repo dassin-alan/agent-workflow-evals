@@ -13,6 +13,19 @@ python -m agent_evals compare --policy-a policies/default.json --policy-b polici
 
 Offline, deterministic, policy-driven evaluator and synthetic scenario suite for auditing agent workflow governance decisions. Built exclusively with Python 3.12+ standard library modules — zero third-party dependencies, zero network access, zero model calls, and zero host data collection.
 
+## Delivery evidence
+
+Run the separate [delivery evaluator](skills/delivery-evidence-audit/SKILL.md) without a model. One green check among ten equal requirements earns 10/100. A screenshot labeled mobile cannot support a desktop requirement.
+
+~~~sh
+python -m agent_evals delivery validate examples/delivery/passed.json
+python -m agent_evals delivery score examples/delivery/one-of-ten.json
+python -m agent_evals delivery explain examples/delivery/wrong-viewport.json
+python -m agent_evals delivery compare examples/delivery/passed.json examples/delivery/wrong-viewport.json
+~~~
+
+A valid evaluation exits 0 even for a blocked delivery. Read the JSON status. Invalid input exits 2. [Contract and scoring](skills/delivery-evidence-audit/references/guide.md) · [30 synthetic cases](examples/delivery/cases.json)
+
 ## What It Includes
 
 - **`agent_evals/`**: Pure-stdlib schema validator, strict loader, policy-driven evaluator, reporter, diagnostics, and CLI.

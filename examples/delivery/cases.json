@@ -1,0 +1,152 @@
+[
+  {
+    "priority": "must",
+    "variant": "pass",
+    "expected": "PASS"
+  },
+  {
+    "priority": "must",
+    "variant": "missing",
+    "expected": "UNKNOWN"
+  },
+  {
+    "priority": "must",
+    "variant": "wrong",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "drift",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "failed",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "no_start",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "no_proof",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "wrong_run",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "unknown_file",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "must",
+    "variant": "wrong_id",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "should",
+    "variant": "pass",
+    "expected": "PASS"
+  },
+  {
+    "priority": "should",
+    "variant": "missing",
+    "expected": "UNKNOWN"
+  },
+  {
+    "priority": "should",
+    "variant": "wrong",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "should",
+    "variant": "drift",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "should",
+    "variant": "failed",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "should",
+    "variant": "no_start",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "should",
+    "variant": "no_proof",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "should",
+    "variant": "wrong_run",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "should",
+    "variant": "unknown_file",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "should",
+    "variant": "wrong_id",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "pass",
+    "expected": "PASS"
+  },
+  {
+    "priority": "could",
+    "variant": "missing",
+    "expected": "UNKNOWN"
+  },
+  {
+    "priority": "could",
+    "variant": "wrong",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "drift",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "failed",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "no_start",
+    "expected": "BLOCKED"
+  },
+  {
+    "priority": "could",
+    "variant": "no_proof",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "wrong_run",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "unknown_file",
+    "expected": "REVIEW"
+  },
+  {
+    "priority": "could",
+    "variant": "wrong_id",
+    "expected": "REVIEW"
+  }
+]
