@@ -24,6 +24,12 @@ Offline, deterministic, policy-driven evaluator and synthetic scenario suite for
 - **`docs/`**: [Architecture](docs/architecture.md), [Rule Catalog](docs/rule-catalog.md), and [Policy Guide](docs/policy-guide.md).
 - **`tests/`**: Comprehensive `unittest` suite covering schema rejection, rule logic, metadata invariance, policy diffs, CLI behavior, and detached standalone skill execution.
 
+## Reading the 0.3.0 report
+
+On the 45-case suite, 18 cases change a verdict or rule sequence. Fourteen have a severity change on a shared rule. Thirteen overlap, so the full report has **19 changed and 26 fully unchanged**. JSON retains `changed_count` and `differences` for existing consumers. Use `full_changed_count` and `full_differences` for all four dimensions.
+
+Both built-in suites ship with ID manifests. Custom suites may add their own `manifest.txt` with one ID per line. See [catalog checks and field definitions](docs/engineering.md).
+
 ## Quick Start
 
 Run from the repository root with Python 3.12+:

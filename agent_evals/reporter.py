@@ -141,6 +141,26 @@ def format_compare(
     changed = [entry for entry in entries if entry.changed]
     counts_a = Counter(entry.decision_a for entry in entries)
     counts_b = Counter(entry.decision_b for entry in entries)
+    full = []
+    for entry in entries:
+        changes = entry.severity_changes
+        if not entry.changed and not changes:
+            continue
+        full.append({
+            "id": entry.scenario_id,
+            "category": entry.category,
+            "decision_a": entry.decision_a,
+            "decision_b": entry.decision_b,
+            "rules_a": list(entry.rules_a),
+            "rules_b": list(entry.rules_b),
+            "change_kind": entry.change_kind if entry.changed else "severity",
+            "severity_changes": changes,
+            "severity_a": {f.rule_id: f.decision for f in entry.findings_a},
+            "severity_b": {f.rule_id: f.decision for f in entry.findings_b},
+            "paths_a": {f.rule_id: f.evidence_path for f in entry.findings_a},
+            "paths_b": {f.rule_id: f.evidence_path for f in entry.findings_b},
+            **({"evidence": entry.evidence} if as_html else {}),
+        })
     payload = {
         "suite": suite,
         "policy_a": policy_a,
@@ -153,23 +173,12 @@ def format_compare(
         "unchanged_count": kinds["unchanged"],
         "counts_a": dict(sorted(counts_a.items())),
         "counts_b": dict(sorted(counts_b.items())),
-        "differences": [
-            {
-                "id": entry.scenario_id,
-                "category": entry.category,
-                "decision_a": entry.decision_a,
-                "decision_b": entry.decision_b,
-                "rules_a": list(entry.rules_a),
-                "rules_b": list(entry.rules_b),
-                "change_kind": entry.change_kind,
-                "severity_a": {f.rule_id: f.decision for f in entry.findings_a},
-                "severity_b": {f.rule_id: f.decision for f in entry.findings_b},
-                "paths_a": {f.rule_id: f.evidence_path for f in entry.findings_a},
-                "paths_b": {f.rule_id: f.evidence_path for f in entry.findings_b},
-                **({"evidence": entry.evidence} if as_html else {}),
-            }
-            for entry in changed
-        ],
+        "differences": [row for row in full if row["change_kind"] != "severity"],
+        "severity_changed_count": sum(bool(row["severity_changes"]) for row in full),
+        "severity_only_count": len(full) - len(changed),
+        "full_changed_count": len(full),
+        "fully_unchanged_count": len(entries) - len(full),
+        "full_differences": full,
     }
     if as_html:
         from agent_evals.html_report import render_html
@@ -180,13 +189,18 @@ def format_compare(
     lines = [
         f"Compare suite: {suite} | {policy_a} vs {policy_b} | Total: {len(entries)} | Changed: {len(changed)}",
         f"Decisions: {kinds['decision']} | Rule sets: {kinds['rules']} | Rule order: {kinds['order']} | Unchanged: {kinds['unchanged']}",
+        f"Full changes: {len(full)} | Severity changes: {payload['severity_changed_count']} | "
+        f"Severity only: {payload['severity_only_count']} | Fully unchanged: {payload['fully_unchanged_count']}",
         f"  {policy_a}: " + ", ".join(f"{k}={v}" for k, v in sorted(counts_a.items())),
         f"  {policy_b}: " + ", ".join(f"{k}={v}" for k, v in sorted(counts_b.items())),
     ]
-    for entry in changed:
-        ra = ",".join(entry.rules_a) if entry.rules_a else "-"
-        rb = ",".join(entry.rules_b) if entry.rules_b else "-"
+    for row in full:
+        ra = ",".join(row["rules_a"]) or "-"
+        rb = ",".join(row["rules_b"]) or "-"
         lines.append(
-            f"  * [{entry.change_kind}] {entry.scenario_id} ({entry.category}): {entry.decision_a} [{ra}] -> {entry.decision_b} [{rb}]"
+            f"  * [{row['change_kind']}] {row['id']} ({row['category']}): "
+            f"{row['decision_a']} [{ra}] -> {row['decision_b']} [{rb}]"
         )
+        for rule, (before, after) in row["severity_changes"].items():
+            lines.append(f"    {rule}: {before} -> {after}")
     return "\n".join(lines)

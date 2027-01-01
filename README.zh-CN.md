@@ -24,6 +24,12 @@ python -m agent_evals compare --policy-a policies/default.json --policy-b polici
 - **`docs/`**：[架构说明](docs/architecture.md)、[规则目录](docs/rule-catalog.md)、[策略指南](docs/policy-guide.md)。
 - **`tests/`**：基于 `unittest` 的完整离线测试，覆盖 Schema 拒绝、规则逻辑、元数据不变性、策略对比差异、CLI 行为以及技能独立拷贝运行。
 
+## 如何阅读 0.3.0 报告
+
+在 45 项基准中，有 18 项改变了判定或规则序列，14 项改变了共同规则的严重程度，两者重叠 13 项。去重后共 **19 项变化，26 项完全一致**。JSON 保留旧字段 `changed_count` 与 `differences`。完整统计与明细使用 `full_changed_count` 和 `full_differences`。
+
+两套内置案例均附 ID 清单。自定义套件可添加独立的 `manifest.txt`，每行一个 ID。详见[清单校验与字段定义](docs/engineering.md)。
+
 ## 快速使用
 
 在仓库根目录使用 Python 3.12+ 运行：

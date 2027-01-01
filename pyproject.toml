@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-workflow-evals"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline policy-driven governance evaluator and synthetic scenario suite for agent workflows."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -21,6 +21,7 @@ include-package-data = false
 [tool.setuptools.package-data]
 "agent_evals.resources" = [
     "policies/*.json", "schemas/*.json", "scenarios/*/*.json", "regression/*/*.json",
+    "scenarios/manifest.txt", "regression/manifest.txt",
     "skills/agent-workflow-audit/SKILL.md", "skills/agent-workflow-audit/agents/*.yaml",
     "skills/agent-workflow-audit/scripts/*.py", "skills/agent-workflow-audit/references/*.md",
 ]

@@ -24,3 +24,5 @@ class SkillParity(unittest.TestCase):
                     expected = evaluate(case.evidence, policy)
                     self.assertEqual(actual['decision'], expected.decision, case.id)
                     self.assertEqual(actual['triggered_rules'], list(expected.triggered_rules), case.id)
+                    self.assertEqual([(f["rule_id"], f["decision"]) for f in actual["findings"]],
+                                     [(f.rule_id, f.decision) for f in expected.findings], case.id)

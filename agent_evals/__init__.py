@@ -4,7 +4,7 @@ from agent_evals.evaluator import compare_policies, evaluate, run_suite
 from agent_evals.loader import DataLoadError, VALID_CATEGORIES, load_evidence, load_policy, load_scenarios
 from agent_evals.models import ComparisonEntry, EvaluationResult, RuleFinding, ScenarioCase
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "ComparisonEntry",

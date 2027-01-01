@@ -24,12 +24,13 @@ DECISION_SEVERITY: dict[str, int] = {
     name: idx for idx, name in enumerate(DECISION_ORDER)
 }
 
-_KNOWN_KINDS: tuple[str, ...] = ("decision", "rules", "order")
+_KNOWN_KINDS: tuple[str, ...] = ("decision", "rules", "order", "severity")
 
 _KIND_META: dict[str, tuple[str, str]] = {
     "decision": ("Decision changed", "kind-decision"),
     "rules": ("Rules changed", "kind-rules"),
     "order": ("Order only", "kind-order"),
+    "severity": ("Severity only", "kind-other"),
     "other": ("Other change", "kind-other"),
 }
 
@@ -315,15 +316,17 @@ def _render_kpi_strip(
     decision_changed_count: int,
     rules_only_count: int,
     order_only_count: int,
+    severity_only_count: int,
     unchanged_count: int,
 ) -> str:
-    denom = max(total, decision_changed_count + rules_only_count + order_only_count + unchanged_count, 1)
+    denom = max(total, decision_changed_count + rules_only_count + order_only_count + severity_only_count + unchanged_count, 1)
     changed_pct = (changed_count / total * 100.0) if total > 0 else 0.0
 
     segments = [
         ("seg-decision", decision_changed_count, "Decision changed"),
         ("seg-rules", rules_only_count, "Rules changed without decision"),
         ("seg-order", order_only_count, "Order only"),
+        ("seg-severity", severity_only_count, "Severity only"),
         ("seg-unchanged", unchanged_count, "Unchanged"),
     ]
     seg_html = "".join(
@@ -343,13 +346,14 @@ def _render_kpi_strip(
           <span class="kpi-value-hero">{changed_count}</span>
           <span class="kpi-denom">/ {total} total ({changed_pct:.1f}%)</span>
         </div>
-        <div class="comp-bar" role="img" aria-label="Breakdown: {decision_changed_count} decision changes, {rules_only_count} rules-only changes, {order_only_count} order-only changes, {unchanged_count} unchanged">
+        <div class="comp-bar" role="img" aria-label="Breakdown: {decision_changed_count} decision changes, {rules_only_count} rules-only changes, {order_only_count} order-only changes, {severity_only_count} severity-only changes, {unchanged_count} unchanged">
           {seg_html}
         </div>
         <div class="comp-legend">
           <span><i class="dot dot-decision" aria-hidden="true"></i>Decision {decision_changed_count}</span>
           <span><i class="dot dot-rules" aria-hidden="true"></i>Rules {rules_only_count}</span>
           <span><i class="dot dot-order" aria-hidden="true"></i>Order {order_only_count}</span>
+          <span><i class="dot dot-severity" aria-hidden="true"></i>Severity {severity_only_count}</span>
           <span><i class="dot dot-unchanged" aria-hidden="true"></i>Unchanged {unchanged_count}</span>
         </div>
       </article>
@@ -371,7 +375,7 @@ def _render_kpi_strip(
       <article class="kpi-card kpi-accent-unchanged">
         <div class="kpi-label">Unchanged</div>
         <div class="kpi-value">{unchanged_count}</div>
-        <div class="kpi-sub">Identical verdict &amp; rule order</div>
+        <div class="kpi-sub">All compared dimensions match</div>
       </article>
     </section>"""
 
@@ -559,7 +563,7 @@ def _render_rule_frequency_panel(
           </div>
           <span class="scope-chip">{diff_total} changed row{"s" if diff_total != 1 else ""}</span>
         </div>
-        <p class="panel-note">Counts unique changed rows in <code>differences</code> where each rule triggered. Unchanged suite rows are excluded from the payload and not reflected here.</p>
+        <p class="panel-note">Counts unique rows in the differences ledger where each rule triggered. Unchanged suite rows are excluded from the payload and not reflected here.</p>
         <div class="freq-list">
           {"".join(items_html)}
         </div>
@@ -791,7 +795,7 @@ def _render_differences_section(
         <div class="zero-diff-mark" aria-hidden="true">✓</div>
         <div>
           <h3>Zero differences detected</h3>
-          <p>Policies <strong>{_esc(policy_a)}</strong> and <strong>{_esc(policy_b)}</strong> produced identical verdicts and identical triggered-rule sequences across all <strong>{total}</strong> synthetic scenario{"s" if total != 1 else ""}.</p>
+          <p>Policies <strong>{_esc(policy_a)}</strong> and <strong>{_esc(policy_b)}</strong> produced identical results on every compared dimension across all <strong>{total}</strong> synthetic scenario{"s" if total != 1 else ""}.</p>
         </div>
       </div>
     </section>"""
@@ -804,6 +808,7 @@ def _render_differences_section(
         ("decision", "Decision", kind_counts.get("decision", 0)),
         ("rules", "Rules only", kind_counts.get("rules", 0)),
         ("order", "Order only", kind_counts.get("order", 0)),
+        ("severity", "Severity only", kind_counts.get("severity", 0)),
     ]
     if has_other:
         pill_specs.append(("other", "Other", kind_counts["other"]))
@@ -1188,6 +1193,7 @@ h1 {
 .seg-decision { background: var(--block-bar); }
 .seg-rules { background: var(--reconcile-bar); }
 .seg-order { background: var(--order-bar); }
+.seg-severity, .dot-severity { background: #956019; }
 .seg-unchanged { background: var(--allow-bar); }
 .seg-empty { background: var(--rule-line); }
 
@@ -2267,7 +2273,8 @@ def render_html(payload: dict[str, Any]) -> str:
     counts_a = _int_dict(payload.get("counts_a"))
     counts_b = _int_dict(payload.get("counts_b"))
 
-    raw_diffs = payload.get("differences")
+    full = "full_differences" in payload
+    raw_diffs = payload.get("full_differences" if full else "differences")
     diff_list = raw_diffs if isinstance(raw_diffs, (list, tuple)) else []
     rows = [_normalize_row(idx, item) for idx, item in enumerate(diff_list)]
 
@@ -2310,6 +2317,20 @@ def render_html(payload: dict[str, Any]) -> str:
         else max(0, total - changed_count)
     )
 
+    severity_only = kind_tally.get("severity", 0)
+    summary = ""
+    if full:
+        legacy_count = changed_count
+        changed_count = len(rows)
+        unchanged_count = max(0, total - changed_count)
+        severity_count = sum(bool(row["sev_changed_count"]) for row in rows)
+        summary = (
+            f'<p class="panel-note">Full changes: {changed_count} · Severity changes: {severity_count} · '
+            f'Severity only: {severity_only} · Fully unchanged: {unchanged_count}. '
+            f'Legacy decision or rule sequence changes: {legacy_count}. '
+            'Severity changes can overlap with decisions, rule sets and order.</p>'
+        )
+
     page_title = f"Policy Comparison: {policy_a} vs {policy_b} ({suite})"
     precedence_html = ' <span class="arrow-inline" aria-hidden="true">&lt;</span> '.join(
         _render_verdict_badge(level) for level in DECISION_ORDER
@@ -2321,6 +2342,7 @@ def render_html(payload: dict[str, Any]) -> str:
         decision_changed_count=decision_changed_count,
         rules_only_count=rules_only_count,
         order_only_count=order_only_count,
+        severity_only_count=severity_only,
         unchanged_count=unchanged_count,
     )
     dist_html = _render_distribution_panel(
@@ -2380,6 +2402,7 @@ def render_html(payload: dict[str, Any]) -> str:
 
     <main>
       {kpi_html}
+      {summary}
 
       <div class="analytics-grid">
         {dist_html}
@@ -2398,7 +2421,7 @@ def render_html(payload: dict[str, Any]) -> str:
           </div>
           <div class="lim-item">
             <h3>Rule hit scope boundary</h3>
-            <p>Rule hit frequency reflects only rows inside <code>differences</code>; unchanged scenarios are not carried in the diff payload and are excluded from hit counts.</p>
+            <p>Rule hit frequency reflects only rows inside the differences ledger. This includes severity-only changes when full details are available.</p>
           </div>
           <div class="lim-item">
             <h3>No model evaluation or ranking</h3>
