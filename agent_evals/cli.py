@@ -34,6 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    sub.add_parser("delivery", help="Validate, score, compare or explain delivery evidence.")
     p_doctor = sub.add_parser("doctor", help="Verify local repo assets and Python runtime.")
     p_doctor.add_argument("--json", action="store_true", help="Emit JSON output.")
 
@@ -71,6 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
+    args_in = sys.argv[1:] if argv is None else argv
+    if args_in[:1] == ["delivery"]:
+        from agent_evals.delivery import main as delivery_main
+        return delivery_main(args_in[1:])
     module_dir = Path(__file__).resolve().parent
     bundled = module_dir / "resources"
     repo_root = (root or (bundled if bundled.is_dir() else module_dir.parent)).resolve()

@@ -13,6 +13,19 @@ python -m agent_evals compare --policy-a policies/default.json --policy-b polici
 
 离线、确定性、策略驱动的智能体工作流治理评估器与合成场景套件。完全基于 Python 3.12+ 标准库实现——零第三方依赖、零联网、零模型调用、零本机隐私数据采集。
 
+## 交付证据评测
+
+十项等权需求只测了一项，即使该项通过，有效得分也只有 10 分。移动端证据不能支持桌面端断言。保留原有 45 个场景和 15 个回归案例，新增 30 个独立合成案例。
+
+~~~sh
+python -m agent_evals delivery validate examples/delivery/passed.json
+python -m agent_evals delivery score examples/delivery/one-of-ten.json
+python -m agent_evals delivery explain examples/delivery/wrong-viewport.json
+python -m agent_evals delivery compare examples/delivery/passed.json examples/delivery/wrong-viewport.json
+~~~
+
+成功出具评测报告时命令退出 0，实际交付状态看 JSON。输入无效时退出 2。默认 Must、Should、Could 权重为 3、2、1。项目未启动时不评分，关键项未通过或证据不匹配时阻断。证据不足时默认封顶 80，得分不能替代放行判断。[格式和评分](skills/delivery-evidence-audit/references/guide.md)
+
 ## 项目内容
 
 - **`agent_evals/`**：纯标准库 Schema 校验器、严格加载器、策略驱动评估引擎、报告格式化器、仓库自检与命令行工具。

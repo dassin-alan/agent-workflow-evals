@@ -1,0 +1,72 @@
+{
+  "suite": "ui",
+  "run": "demo",
+  "started": true,
+  "requirements": [
+    {
+      "id": "R1",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R2",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R3",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R4",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R5",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R6",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R7",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R8",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R9",
+      "priority": "should",
+      "viewport": "desktop"
+    },
+    {
+      "id": "R10",
+      "priority": "should",
+      "viewport": "desktop"
+    }
+  ],
+  "results": [
+    {
+      "id": "R1",
+      "run": "demo",
+      "viewport": "desktop",
+      "outcome": "pass",
+      "proof": {
+        "id": "R1",
+        "run": "demo",
+        "viewport": "desktop",
+        "file": "observation.txt",
+        "sha256": "8b34d392b5ca90d1f77926e38555d855c7677e69ae4446de5e18778f1c95fd5e"
+      }
+    }
+  ]
+}
