@@ -41,19 +41,18 @@ def run_doctor(root: Path) -> dict[str, Any]:
         except DataLoadError as exc:
             checks.append({"name": f"policy:{policy_name}", "ok": False, "detail": str(exc)})
 
-    scenario_count = 0
-    try:
-        scenarios = load_scenarios(root / "scenarios", schemas_dir / "scenario.schema.json", suite="all")
-        scenario_count = len(scenarios)
-        checks.append(
-            {
-                "name": "scenarios:all",
-                "ok": scenario_count >= 36,
-                "detail": f"{scenario_count} validated scenarios",
-            }
-        )
-    except DataLoadError as exc:
-        checks.append({"name": "scenarios:all", "ok": False, "detail": str(exc)})
+    counts = {"scenarios": 0, "regression": 0}
+    for folder, expected_count in (("scenarios", 45), ("regression", 15)):
+        try:
+            cases = load_scenarios(root / folder, schemas_dir / "scenario.schema.json", require_manifest=True)
+            counts[folder] = len(cases)
+            checks.append({
+                "name": f"{folder}:all",
+                "ok": len(cases) == expected_count,
+                "detail": f"{len(cases)} validated scenarios (expected {expected_count})",
+            })
+        except DataLoadError as exc:
+            checks.append({"name": f"{folder}:all", "ok": False, "detail": str(exc)})
 
     skill_dir = root / "skills" / "agent-workflow-audit"
     skill_ok = (
@@ -73,6 +72,7 @@ def run_doctor(root: Path) -> dict[str, Any]:
     return {
         "ok": all(item["ok"] for item in checks),
         "python_version": py_version,
-        "scenario_count": scenario_count,
+        "scenario_count": counts["scenarios"],
+        "regression_count": counts["regression"],
         "checks": checks,
     }

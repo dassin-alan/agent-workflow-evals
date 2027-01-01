@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.0 (unreleased)
+
+- Verify the two bundled catalogs against independent ID manifests and flag misplaced files.
+- Keep legacy comparison counts and report per-rule severity changes and the full union in JSON, text and HTML.
+- Check numeric policy boundaries and per-rule severity parity with the standalone tool.
+
 ## 0.2.0
 
 - Split policy differences by verdict, rule set and rule order. Keep changed_count compatible.

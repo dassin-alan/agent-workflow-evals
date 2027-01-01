@@ -68,3 +68,11 @@ class ComparisonEntry:
         if self.rules_a != self.rules_b:
             return "order"
         return "unchanged"
+
+    @property
+    def severity_changes(self) -> dict[str, tuple[str, str]]:
+        """Compare only shared rule IDs. Added and removed rules are set changes."""
+        left = {f.rule_id: f.decision for f in self.findings_a}
+        right = {f.rule_id: f.decision for f in self.findings_b}
+        return {rid: (left[rid], right[rid]) for rid in sorted(left.keys() & right.keys())
+                if left[rid] != right[rid]}

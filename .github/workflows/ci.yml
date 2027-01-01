@@ -33,4 +33,8 @@ jobs:
       - run: python -m agent_evals compare --policy-a policies/default.json --policy-b policies/strict.json --format html > comparison.html
       - name: Exercise installed resources outside the checkout
         working-directory: ${{ runner.temp }}
+        run: agent-evals doctor
+      - working-directory: ${{ runner.temp }}
+        run: agent-evals run --suite all --assert-expected
+      - working-directory: ${{ runner.temp }}
         run: agent-evals run --scenarios regression --assert-expected
