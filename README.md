@@ -113,3 +113,5 @@ All tests execute fully offline using only the Python standard library.
 All schemas, rules, policies, documentation, code, and 45 synthetic scenarios in this repository were authored from scratch for offline workflow-governance evaluation using only the Python 3.12+ standard library. No external datasets, private repositories, local logs, or third-party packages are used or bundled.
 
 The installed agent-evals command includes the seven suites, schemas and built-in policies. Use absolute paths for custom inputs outside the checkout. A baseline case requires its declared decision and every expected rule. Additional findings are reported. Use a named suite for a single category.
+
+Delivery scoring v2 uses verified_score for ranking. Only bound passes earn weight. The legacy score field remains for compatibility. Comparisons require matching contracts, complete evidence and no mandatory blockers.
