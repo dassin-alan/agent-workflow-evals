@@ -77,7 +77,7 @@ def evaluate(doc, root):
                 and row.get("run") == doc["run"] and row.get("viewport") == cases[row["id"]]["viewport"],
                 "invalid or repeated result")
         runs[row["id"]] = row
-    total = tested = passed = strong = 0
+    total = tested = passed = strong = verified = 0
     details, blockers = [], []
     for key, case in sorted(cases.items()):
         weight = weights[case["priority"]]
@@ -90,6 +90,8 @@ def evaluate(doc, root):
             reason = proof(root, row, case, doc["run"])
             if reason == "bound":
                 strong += weight
+                if state == "pass":
+                    verified += weight
             if state == "pass":
                 passed += weight
         if case["priority"] == "must" and (state != "pass" or reason != "bound"):
@@ -110,19 +112,24 @@ def evaluate(doc, root):
     else:
         state = "PASS"
     return dict(status=state, started=doc["started"], contract=signature,
-                coverage=tested / total, tested_pass_rate=passed / tested if tested else None,
+                scoring_version=2, verified_score=100 * verified / total if tested else None,
+                verified_pass_rate=verified / strong if strong else None,
+                comparison_eligible=strong == total and not blockers,
+                legacy_score=score, coverage=tested / total, tested_pass_rate=passed / tested if tested else None,
                 strong_coverage=strong / total, effective_score=raw, score=score,
                 blockers=blockers, requirements=details)
 
 
 def compare(a, b):
+    if any(row.get("scoring_version") != 2 for row in (a, b)):
+        return dict(comparable=False, winner=None, reason="scoring_version")
     if a["contract"] != b["contract"]:
         return dict(comparable=False, winner=None, reason="different_contract")
-    if any(x["score"] is None or x["status"] == "BLOCKED" for x in (a, b)):
+    if not all(x["comparison_eligible"] for x in (a, b)):
         return dict(comparable=False, winner=None, reason="insufficient_evidence")
-    return dict(comparable=True, winner=None if a["score"] == b["score"] else
-                "left" if a["score"] > b["score"] else "right",
-                score_delta=a["score"] - b["score"])
+    delta = a["verified_score"] - b["verified_score"]
+    return dict(comparable=True, winner="left" if delta > 0 else "right" if delta < 0 else None,
+                score_delta=delta, scoring_version=2)
 
 
 def main(argv=None):

@@ -35,6 +35,19 @@ class Delivery(unittest.TestCase):
                     case _: self.fail("unexpected scenario")
                 self.assertEqual(evaluate(d, EX)["status"], c["expected"])
 
+    def test_unsupported_claims_do_not_win(self):
+        doc = load(EX / "one-of-ten.json")
+        b = evaluate(doc, EX)
+        doc["results"] = [dict(id=c["id"], viewport=c["viewport"], run=doc["run"], outcome="pass")
+                          for c in doc["requirements"]]
+        a = evaluate(doc, EX)
+        self.assertIsNone(compare(a, b)["winner"])
+        self.assertEqual((a["verified_score"], b["verified_score"]), (0, 10))
+        self.assertFalse(compare(b, b)["comparable"])
+        passed = evaluate(load(EX / "passed.json"), EX)
+        self.assertTrue(compare(passed, passed)["comparable"])
+        self.assertFalse(compare(passed, dict(passed, scoring_version=1))["comparable"])
+
     def test_coverage(self):
         s = evaluate(load(EX / "one-of-ten.json"), EX)
         self.assertEqual((s["coverage"], s["tested_pass_rate"], s["score"]), (.1, 1, 10))

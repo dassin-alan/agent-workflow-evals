@@ -24,7 +24,7 @@ python -m agent_evals delivery explain examples/delivery/wrong-viewport.json
 python -m agent_evals delivery compare examples/delivery/passed.json examples/delivery/wrong-viewport.json
 ~~~
 
-成功出具评测报告时命令退出 0，实际交付状态看 JSON。输入无效时退出 2。默认 Must、Should、Could 权重为 3、2、1。项目未启动时不评分，关键项未通过或证据不匹配时阻断。证据不足时默认封顶 80，得分不能替代放行判断。[格式和评分](skills/delivery-evidence-audit/references/guide.md)
+成功出具评测报告时命令退出 0，实际交付状态看 JSON。输入无效时退出 2。默认 Must、Should、Could 权重为 3、2、1。项目未启动时不评分，关键项未通过或证据不匹配时阻断。评分 v2 以 verified_score 为准，仅计有绑定证据且通过的需求。原 score 和 legacy_score 保留旧口径。只有合同和版本一致、证据完整、没有关键阻断项时才排名。[格式和评分](skills/delivery-evidence-audit/references/guide.md)
 
 ## 项目内容
 
